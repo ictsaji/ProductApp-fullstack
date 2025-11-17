@@ -3,6 +3,12 @@ const productItems = require('./src/product-model/productModel');
 const cors = require('cors');
 const bodyParser = require('body-parser');
 const mongoose = require('mongoose');
+const multer = require("multer");
+
+const upload = multer({
+  storage: multer.memoryStorage(),   // allows buffer access
+});
+
 
 const serverApp = new express();
 serverApp.use(cors());
@@ -101,6 +107,37 @@ serverApp.delete('/delete/:productId', async (req, res) => {
 
 serverApp.get("/favicon.ico", (req, res) => res.status(204).end());
 
+
+
+// upload image files
+
+serverApp.post('/upload',  upload.array("files"),(req, res) => {
+    console.log(req.body, 'file receives')
+    console.log(req.files);
+      //  res.header('Access-Control-Allow-Origin', "*")
+      //  res.header("Access-Control-Allow-Methods: GET,POST,PATCH,PUT,DELETE")
+      //  res.header('Access-Control-Allow-Headers', 'Content-Type');
+      //  var newItem = {
+      //   productId: req.body.newProduct.productId,
+      //   productName: req.body.newProduct.productName,
+      //   productCode: req.body.newProduct.productCode,
+      //   productPrice: req.body.newProduct.productPrice,
+      //   itemsAvailable: req.body.newProduct.itemsAvailable,
+      //   productImageUrl: req.body.newProduct.productImageUrl,
+      //  }
+      //  var newProduct = new productItems(newItem);
+       
+      //  newProduct.save().then(
+      //   (response)=> {
+      //       console.log( response)
+      //      res.send(response);
+      //   }
+      //  )
+});
+
+
+serverApp.use(express.json());      // keep AFTER multer route
+serverApp.use(express.urlencoded({ extended: true }));
 const PORT = 5000;
 serverApp.listen(PORT, () => console.log(`Server running on port ${PORT}`));
 
